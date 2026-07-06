@@ -10,6 +10,11 @@
       "key": "api_key",
       "value": "your_api_key_here",
       "type": "string"
+    },
+    {
+      "key": "api_key_read_only",
+      "value": "your_read_only_api_key_here",
+      "type": "string"
     }
   ],
   "item": [
@@ -317,14 +322,20 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://jsonbox.ru/page.php?key={{api_key}}",
+              "raw": "https://jsonbox.ru/page.php?key={{api_key_read_only}}",
               "protocol": "https",
               "host": [
                 "jsonbox",
                 "ru"
               ],
               "path": [
-                "{{api_key}}"
+                "page.php"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{api_key_read_only}}"
+                }
               ]
             }
           }
