@@ -1,5 +1,8 @@
-# jsonbox-postman
-Postman-коллекция для JsonBox.ru — лёгкого REST API-сервиса для хранения JSON-данных. В коллекции собраны основные запросы: регистрация, работа с данными, управление настройками и просмотр страниц (Pages). Удобный старт для разработчиков: импортируйте и используйте API за 3 минуты.
+# JsonBox — Postman collection
+
+Коллекция Postman для работы с [JsonBox](https://jsonbox.ru) — лёгким REST API для хранения JSON-данных.
+
+---
 
 ## Содержание репозитория
 
@@ -9,6 +12,7 @@ jsonbox-postman/
 │  └─ quickstart.md
 ├─ JsonBox_API_postman_collection.json
 ├─ LICENSE
+├─ PUBLISHING.md
 └─ README.md
 ```
 
@@ -30,6 +34,9 @@ jsonbox-postman/
 
 - `api_key` — основной placeholder, используемый в коллекции. Замените на ваш `ro_...` или `api_key`.
 
+Для API-запросов коллекция передаёт ключ через заголовок `Authorization: Bearer YOUR_API_KEY`.
+Старый query-параметр `api_key` для GET-запросов поддерживается сервером для совместимости, но deprecated.
+
 ---
 
 ## Ключевые запросы (коротко)
@@ -38,38 +45,38 @@ jsonbox-postman/
 ```
 POST https://jsonbox.ru/api.php?action=store
 Content-Type: application/json
+Authorization: Bearer YOUR_FULL_API_KEY
 
 {
-  "api_key": "YOUR_FULL_API_KEY",
   "data": { ... }
 }
 ```
 
 ### Получить данные
 ```
-GET https://jsonbox.ru/api.php?action=get&api_key=YOUR_API_KEY
+GET https://jsonbox.ru/api.php?action=get
+Authorization: Bearer YOUR_API_KEY
 ```
 
 ### Удалить данные
 ```
 DELETE https://jsonbox.ru/api.php?action=delete
-Content-Type: application/json
-
-{ "api_key": "YOUR_FULL_API_KEY" }
+Authorization: Bearer YOUR_FULL_API_KEY
 ```
 
 ### Настройки
 - Получить все настройки:
 ```
-GET https://jsonbox.ru/api.php?action=get_settings&api_key=YOUR_API_KEY
+GET https://jsonbox.ru/api.php?action=get_settings
+Authorization: Bearer YOUR_API_KEY
 ```
 - Изменить настройку (например, включить/выключить веб-отображение или поставить тему):
 ```
 POST https://jsonbox.ru/api.php?action=set_setting
 Content-Type: application/json
+Authorization: Bearer YOUR_FULL_API_KEY
 
 {
-  "api_key": "YOUR_FULL_API_KEY",
   "setting_name": "web_display_enabled",
   "setting_value": "false"
 }
@@ -78,9 +85,7 @@ Content-Type: application/json
 ### Перегенерировать ключ
 ```
 POST https://jsonbox.ru/api.php?action=regenerate_key
-Content-Type: application/json
-
-{ "api_key": "YOUR_FULL_API_KEY" }
+Authorization: Bearer YOUR_FULL_API_KEY
 ```
 
 ### Просмотр как веб-страницы (Pages)
@@ -89,3 +94,28 @@ https://jsonbox.ru/page.php?key=ro_YOUR_READ_ONLY_KEY&page=PAGE_SLUG
 ```
 - `page` — необязательный параметр; если не указан — показывается первая страница из массива `pages`.
 - Обязательно используйте ключ `ro_...` (read-only). Полный ключ для этой операции не используется/не поддерживается по соображениям безопасности.
+
+---
+
+## Raw import
+
+Коллекцию можно импортировать напрямую по raw URL:
+
+```
+https://raw.githubusercontent.com/JsonBox/jsonbox-postman/main/JsonBox_API_postman_collection.json
+```
+
+---
+
+## Как обновлять коллекцию
+
+1. Вносите изменения локально в Postman.
+2. Экспортируйте коллекцию в формате JSON.
+3. Обновите файл `JsonBox_API_postman_collection.json` в репозитории и сделайте коммит с заметкой, что изменилось (новые endpoints / параметры).
+4. По желанию добавьте changelog в README с ссылкой на релиз.
+
+---
+
+## Лицензия
+
+Файлы в этом репозитории можно распространять — в репозитории присутствует лицензия MIT (файл `LICENSE`).

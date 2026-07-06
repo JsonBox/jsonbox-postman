@@ -24,11 +24,15 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"api_key\": \"{{api_key}}\",\n  \"data\": {\n    \"name\": \"John Doe\",\n    \"age\": 30,\n    \"city\": \"Moscow\",\n    \"skills\": [\n      \"PHP\",\n      \"JavaScript\"\n    ],\n    \"active\": true\n  }\n}"
+              "raw": "{\n  \"data\": {\n    \"name\": \"John Doe\",\n    \"age\": 30,\n    \"city\": \"Moscow\",\n    \"skills\": [\n      \"PHP\",\n      \"JavaScript\"\n    ],\n    \"active\": true\n  }\n}"
             },
             "url": {
               "raw": "https://jsonbox.ru/api.php?action=store",
@@ -57,11 +61,15 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"api_key\": \"{{api_key}}\",\n  \"data_update\": {\n    \"age\": 31,\n    \"skills\": [\n      \"PHP\",\n      \"JavaScript\",\n      \"Python\"\n    ]\n  }\n}"
+              "raw": "{\n  \"data_update\": {\n    \"age\": 31,\n    \"skills\": [\n      \"PHP\",\n      \"JavaScript\",\n      \"Python\"\n    ]\n  }\n}"
             },
             "url": {
               "raw": "https://jsonbox.ru/api.php?action=store",
@@ -86,9 +94,14 @@
           "name": "📖 Получить данные",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
             "url": {
-              "raw": "https://jsonbox.ru/api.php?action=get&api_key={{api_key}}",
+              "raw": "https://jsonbox.ru/api.php?action=get",
               "protocol": "https",
               "host": [
                 "jsonbox",
@@ -101,10 +114,6 @@
                 {
                   "key": "action",
                   "value": "get"
-                },
-                {
-                  "key": "api_key",
-                  "value": "{{api_key}}"
                 }
               ]
             }
@@ -118,11 +127,15 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"api_key\": \"{{api_key}}\"\n}"
+              "raw": "{}"
             },
             "url": {
               "raw": "https://jsonbox.ru/api.php?action=delete",
@@ -152,9 +165,14 @@
           "name": "📋 Получить все настройки",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
             "url": {
-              "raw": "https://jsonbox.ru/api.php?action=get_settings&api_key={{api_key}}",
+              "raw": "https://jsonbox.ru/api.php?action=get_settings",
               "protocol": "https",
               "host": [
                 "jsonbox",
@@ -167,10 +185,6 @@
                 {
                   "key": "action",
                   "value": "get_settings"
-                },
-                {
-                  "key": "api_key",
-                  "value": "{{api_key}}"
                 }
               ]
             }
@@ -184,11 +198,15 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"api_key\": \"{{api_key}}\",\n  \"setting_name\": \"web_display_enabled\",\n  \"setting_value\": \"false\"\n}"
+              "raw": "{\n  \"setting_name\": \"web_display_enabled\",\n  \"setting_value\": \"false\"\n}"
             },
             "url": {
               "raw": "https://jsonbox.ru/api.php?action=set_setting",
@@ -217,11 +235,15 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"api_key\": \"{{api_key}}\",\n  \"setting_name\": \"web_theme_style\",\n  \"setting_value\": \"dark\"\n}"
+              "raw": "{\n  \"setting_name\": \"web_theme_style\",\n  \"setting_value\": \"dark\"\n}"
             },
             "url": {
               "raw": "https://jsonbox.ru/api.php?action=set_setting",
@@ -255,11 +277,15 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"api_key\": \"{{api_key}}\"\n}"
+              "raw": "{}"
             },
             "url": {
               "raw": "https://jsonbox.ru/api.php?action=regenerate_key",
