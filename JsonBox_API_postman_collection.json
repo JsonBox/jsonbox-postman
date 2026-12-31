@@ -1,8 +1,8 @@
 {
   "info": {
     "name": "JsonBox API",
-    "description": "Коллекция запросов для JsonBox API - простого и удобного хранения JSON данных",
-    "version": "1.0.0",
+    "description": "Классический JsonBox API, Pages и JsonBox Memory (REST v2 и MCP). https://jsonbox.ru/memory/ · Используйте локальные переменные. Отправляйте запросы по одному: в коллекции есть удаление, отзыв и перегенерация ключей.",
+    "version": "2.0.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -15,6 +15,48 @@
       "key": "api_key_read_only",
       "value": "your_read_only_api_key_here",
       "type": "string"
+    },
+    {
+      "key": "memory_token",
+      "value": "",
+      "type": "string",
+      "description": "Секрет дополнительного ключа"
+    },
+    {
+      "key": "key_id",
+      "value": "",
+      "type": "string",
+      "description": "Числовой id из /keys"
+    },
+    {
+      "key": "prefix",
+      "value": "project/",
+      "type": "string",
+      "description": "Префикс имён"
+    },
+    {
+      "key": "document_name",
+      "value": "project/status.md",
+      "type": "string",
+      "description": "Имя документа"
+    },
+    {
+      "key": "document_version",
+      "value": "",
+      "type": "string",
+      "description": "Актуальная version"
+    },
+    {
+      "key": "recipient_public_id",
+      "value": "",
+      "type": "string",
+      "description": "jbp_… получателя"
+    },
+    {
+      "key": "share_id",
+      "value": "",
+      "type": "string",
+      "description": "sh_… без @"
     }
   ],
   "item": [
@@ -337,6 +379,935 @@
                   "value": "{{api_key_read_only}}"
                 }
               ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Memory · Ключи",
+      "item": [
+        {
+          "name": "Выпустить ключ проекта",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/keys",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "keys"
+              ]
+            },
+            "description": "Сохраните token сразу в memory_token, id в key_id. public_id можно передать владельцу другого аккаунта.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Agent A\",\n  \"access\": {\n    \"project/\": \"write\",\n    \"shared/\": \"write\",\n    \"refs/\": \"read\",\n    \"project/private/\": \"deny\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Выпустить ключ чтения всего хранилища",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/keys",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "keys"
+              ]
+            },
+            "description": "Включает будущие документы. Не используйте для доступа к одному проекту.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Reader\",\n  \"permission\": \"read\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Список ключей и OAuth-подключений",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/keys",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "keys"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Изменить права и название ключа",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/keys?id={{key_id}}",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "keys"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{key_id}}"
+                }
+              ]
+            },
+            "description": "Пример для ключа проекта. null снимает существующее правило, а не запрещает доступ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Agent A · notes\",\n  \"access\": {\n    \"notes/\": \"write\",\n    \"refs/\": null\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Изменить режим глобального ключа",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/keys?id={{key_id}}",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "keys"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{key_id}}"
+                }
+              ]
+            },
+            "description": "Только для ключей без access.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permission\": \"read\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Отозвать ключ или подключение",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/keys?id={{key_id}}",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "keys"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{key_id}}"
+                }
+              ]
+            },
+            "description": "Проверьте id. Отзыв родителя отключит зависимые подключения."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Memory · Документы",
+      "item": [
+        {
+          "name": "Доступ и квоты",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/stats",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Все видимые документы",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/documents",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "documents"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Документы проекта",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/documents?prefix={{prefix}}",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "documents"
+              ],
+              "query": [
+                {
+                  "key": "prefix",
+                  "value": "{{prefix}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Создать документ",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/documents",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "documents"
+              ]
+            },
+            "description": "Без version. Сохраните version из ответа в document_version.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{document_name}}\",\n  \"format\": \"markdown\",\n  \"content\": \"# Релиз\\nГотовы тесты.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Прочитать документ",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/documents?name={{document_name}}",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "documents"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "{{document_name}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Заменить содержимое",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/documents",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "documents"
+              ]
+            },
+            "description": "Возьмите текущую version после чтения. При 409 перечитайте и объедините изменения.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{document_name}}\",\n  \"format\": \"markdown\",\n  \"content\": \"# Релиз\\nГотовы тесты и инструкция.\",\n  \"version\": \"{{document_version}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Удалить документ",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/documents?name={{document_name}}&version={{document_version}}",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "documents"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "{{document_name}}"
+                },
+                {
+                  "key": "version",
+                  "value": "{{document_version}}"
+                }
+              ]
+            },
+            "description": "Требуется последняя версия. Восстановление не предусмотрено."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Memory · Общий доступ",
+      "item": [
+        {
+          "name": "Открыть доступ другому аккаунту",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/shares",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "shares"
+              ]
+            },
+            "description": "Нужен public_id дополнительного ключа получателя. Сохраните share_id из ответа.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"public_id\": \"{{recipient_public_id}}\",\n  \"label\": \"Team\",\n  \"access\": {\n    \"joint/\": \"write\",\n    \"joint/private/\": \"deny\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Исходящие и входящие разрешения",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/shares",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "shares"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Прочитать список как получатель",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/documents?prefix=@{{share_id}}/joint/",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "documents"
+              ],
+              "query": [
+                {
+                  "key": "prefix",
+                  "value": "@{{share_id}}/joint/"
+                }
+              ]
+            },
+            "description": "Нужен memory_token именно того ключа, для которого выдано разрешение."
+          }
+        },
+        {
+          "name": "Сузить общий доступ до чтения",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/shares?id={{share_id}}",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "shares"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{share_id}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"access\": {\n    \"joint/\": \"read\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Закрыть доступ или отказаться от него",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/api/v2/shares?id={{share_id}}",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "shares"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{share_id}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Memory · MCP",
+      "item": [
+        {
+          "name": "Инструкция для агента · memory_help",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/mcp",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "Проверьте result.isError. Фактический результат находится в result.content[0].text.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"memory_help\",\n    \"arguments\": {}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Доступ и квоты · memory_stats",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/mcp",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "Проверьте result.isError. Фактический результат находится в result.content[0].text.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"memory_stats\",\n    \"arguments\": {}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Список · memory_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/mcp",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "Проверьте result.isError. Фактический результат находится в result.content[0].text.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"memory_list\",\n    \"arguments\": {\n      \"prefix\": \"{{prefix}}\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Чтение · memory_get",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/mcp",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "Проверьте result.isError. Фактический результат находится в result.content[0].text.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"memory_get\",\n    \"arguments\": {\n      \"name\": \"{{document_name}}\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Создание · memory_set",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/mcp",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "Проверьте result.isError. Фактический результат находится в result.content[0].text.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"memory_set\",\n    \"arguments\": {\n      \"name\": \"{{document_name}}\",\n      \"format\": \"markdown\",\n      \"content\": \"# Релиз\\nГотовы тесты.\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Обновление · memory_set",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/mcp",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "Проверьте result.isError. Фактический результат находится в result.content[0].text.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"memory_set\",\n    \"arguments\": {\n      \"name\": \"{{document_name}}\",\n      \"format\": \"markdown\",\n      \"content\": \"# Релиз\\nГотовы тесты и инструкция.\",\n      \"version\": \"{{document_version}}\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Удаление · memory_delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memory_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              }
+            ],
+            "url": {
+              "raw": "https://jsonbox.ru/mcp",
+              "protocol": "https",
+              "host": [
+                "jsonbox",
+                "ru"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "description": "Проверьте result.isError. Фактический результат находится в result.content[0].text.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"memory_delete\",\n    \"arguments\": {\n      \"name\": \"{{document_name}}\",\n      \"version\": \"{{document_version}}\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }

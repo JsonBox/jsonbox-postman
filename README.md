@@ -1,6 +1,6 @@
 # JsonBox — Postman collection
 
-Коллекция Postman для работы с [JsonBox](https://jsonbox.ru) — лёгким REST API для хранения JSON-данных.
+Коллекция Postman для работы с [JsonBox](https://jsonbox.ru) — REST API для хранения JSON и документов JsonBox Memory с поддержкой MCP.
 
 ---
 
@@ -22,19 +22,33 @@ jsonbox-postman/
 
 1. Скачайте файл `JsonBox_API_postman_collection.json` (в этом репозитории он уже есть).
 2. Откройте Postman (или Insomnia / Hoppscotch) → **Import** → выберите файл `JsonBox_API_postman_collection.json`.
-3. Создайте окружение (Environment) и добавьте переменную `api_key`.  
-   - Для просмотра страниц (`page.php`) используйте **read‑only ключ**, начинающийся с `ro_` (пример: `ro_abc123...`).  
-   - Для операций записи (store/delete/set_setting и т.п.) используйте полный `api_key` (необязательно для Page-view, и возможно отключён для этой фичи — см. ниже про безопасность).
-
-> Примечание: страничный просмотр (`page.php`) безопасно работает только с ключом **только для чтения** — `api_key_read_only` (префикс `ro_`). Полный ключ **не будет работать** для публичного веб-рендера по соображениям безопасности.
-
----
+3. Создайте локальное окружение и заполните только нужные переменные. Не публикуйте секреты и не экспортируйте их в общие окружения.
+4. Отправляйте запросы по одному. В коллекции есть удаление, отзыв доступа и перегенерация основного ключа. Не запускайте её целиком.
 
 ## Переменные Postman
 
-- `api_key` — основной placeholder, используемый в коллекции. Замените на ваш `ro_...` или `api_key`.
+| Переменная | Значение |
+|---|---|
+| `api_key` | Основной ключ: классический API и управление доступом Memory |
+| `api_key_read_only` | Только ключ `ro_…` для JsonBox Pages |
+| `memory_token` | Дополнительный ключ для документов REST v2 и MCP |
+| `key_id` | Числовой id из списка ключей |
+| `prefix`, `document_name` | Например, `project/` и `project/status.md` |
+| `document_version` | Последняя версия из чтения или записи |
+| `recipient_public_id` | Публичный адрес дополнительного ключа другого аккаунта (`jbp_…`) |
+| `share_id` | ID разрешения (`sh_…`, без @) |
 
-Для API-запросов коллекция передаёт ключ через заголовок `Authorization: Bearer YOUR_API_KEY`.
+## JsonBox Memory
+
+Подтвердите email. В папке «Memory · Ключи» выдайте ключ проекта. Сохраните `token` из ответа один раз в `memory_token`. Проверьте доступ через «Memory · Документы» → «Доступ и квоты». При смене прав PATCH сохраняет token, при отзыве отключаются зависимые подключения.
+
+В папке «Memory · Общий доступ» владелец открывает часть документов получателю по его public_id. Запрос списка от имени получателя выполняется **его дополнительным ключом**, остальные запросы в этой папке требуют соответствующего основного ключа.
+
+Папка «Memory · MCP» содержит прямые вызовы инструментов с Bearer. Начните с `memory_help` и `memory_stats`. Адрес для подключения клиента: `https://jsonbox.ru/mcp`.
+
+[Примеры в Postman](examples/quickstart.md) · [Инструкция, OAuth, права доступа и команды curl](https://jsonbox.ru/memory/)
+
+Для API-запросов коллекция передаёт ключ через заголовок `Authorization: Bearer {{api_key}}`.
 Старый query-параметр `api_key` для GET-запросов поддерживается сервером для совместимости, но deprecated.
 
 ---
@@ -45,36 +59,36 @@ jsonbox-postman/
 ```
 POST https://jsonbox.ru/api.php?action=store
 Content-Type: application/json
-Authorization: Bearer YOUR_FULL_API_KEY
+Authorization: Bearer {{api_key}}
 
 {
-  "data": { ... }
+  "data": {"example": true}
 }
 ```
 
 ### Получить данные
 ```
 GET https://jsonbox.ru/api.php?action=get
-Authorization: Bearer YOUR_API_KEY
+Authorization: Bearer {{api_key}}
 ```
 
 ### Удалить данные
 ```
 DELETE https://jsonbox.ru/api.php?action=delete
-Authorization: Bearer YOUR_FULL_API_KEY
+Authorization: Bearer {{api_key}}
 ```
 
 ### Настройки
 - Получить все настройки:
 ```
 GET https://jsonbox.ru/api.php?action=get_settings
-Authorization: Bearer YOUR_API_KEY
+Authorization: Bearer {{api_key}}
 ```
 - Изменить настройку (например, включить/выключить веб-отображение или поставить тему):
 ```
 POST https://jsonbox.ru/api.php?action=set_setting
 Content-Type: application/json
-Authorization: Bearer YOUR_FULL_API_KEY
+Authorization: Bearer {{api_key}}
 
 {
   "setting_name": "web_display_enabled",
@@ -85,7 +99,7 @@ Authorization: Bearer YOUR_FULL_API_KEY
 ### Перегенерировать ключ
 ```
 POST https://jsonbox.ru/api.php?action=regenerate_key
-Authorization: Bearer YOUR_FULL_API_KEY
+Authorization: Bearer {{api_key}}
 ```
 
 ### Просмотр как веб-страницы (Pages)
